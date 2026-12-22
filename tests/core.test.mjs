@@ -54,13 +54,16 @@ test('CSV/TSVパーサ: BOM付きCSV・タブ区切り貼付・クオート付�
   const csv = [
     '\uFEFF店舗コード,店舗名,閲覧数,電話,ルート検索,WEB,総アクション数,CVR,要テコ入れ判定',
     '014,"越谷, 本店","3,788",28,53,49,130,3.43%,⚠️ 要テコ入れ',
-    ',水戸店,"3,120",25,48,42,,',
+    ',水戸店,"3,120",25,48,42,,,',
   ].join('\n');
   const res = parseStoreTable(csv, '2026-11');
   assert.equal(res.ok, true);
   assert.equal(res.grouped['2026-11'].length, 2);
+  assert.equal(res.grouped['2026-11'][0].code, '014');
   assert.equal(res.grouped['2026-11'][0].name, '越谷, 本店');
+  assert.equal(res.grouped['2026-11'][0].route, 53);
   assert.equal(res.grouped['2026-11'][1].code, '');
+  assert.equal(res.grouped['2026-11'][1].route, 48);
   assert.equal(res.grouped['2026-11'][1].total, 115);
   assert.equal(res.warnings.length, 1);
 
@@ -68,6 +71,7 @@ test('CSV/TSVパーサ: BOM付きCSV・タブ区切り貼付・クオート付�
   const mRes = parseMonthlyTable(tsv);
   assert.equal(mRes.ok, true);
   assert.equal(mRes.monthly[0].ym, '2026-11');
+  assert.equal(mRes.monthly[0].route, 1414);
   assert.equal(mRes.monthly[0].cvr, 6.39);
 });
 

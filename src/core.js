@@ -8,7 +8,7 @@ export function toHalfWidth(str) {
   return String(str == null ? '' : str)
     .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
     .replace(/　/g, ' ')
-    .replace(/[−ー―]/g, '-')
+    .replace(/[−―]/g, '-')
     .replace(/％/g, '%');
 }
 
