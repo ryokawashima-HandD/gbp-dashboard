@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GBP 店舗パフォーマンス レポート｜ブランド販売・買取・リユース</title>
+<link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="file-protocol-notice" id="fileNotice">
+    <strong>表示に関するご案内：</strong> このファイルはローカル（<code>file://</code>）から直接開かれているため、ブラウザのセキュリティ制限によりESモジュールおよび <code>./data/</code> の自動読込が停止しています。<br>
+    GitHub Pages のURLから開くか、プロジェクトフォルダでローカルサーバー（例：<code>npm run preview</code> や VS Code Live Server）経由でアクセスしてください。
+  </div>
+
+  <!-- 印刷専用ヘッダ -->
+  <header class="print-only print-header">
+    <div>
+      <h1 class="print-title">GBP 店舗パフォーマンス 月次レポート</h1>
+      <p class="print-sub">ブランド品新品販売・中古買取・リユース販売事業 ｜ Googleビジネスプロフィール集計</p>
+    </div>
+    <div class="print-meta num">
+      <div>対象月：<strong id="printMonthLabel">—</strong></div>
+      <div id="printScopeLabel">表示対象：—</div>
+      <div id="printDateLabel">出力日：—</div>
+    </div>
+  </header>
+
+  <!-- 画面ヘッダ -->
+  <header class="app-header no-print">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"></path>
+          <rect x="7" y="12" width="3" height="6"></rect>
+          <rect x="12" y="8" width="3" height="10"></rect>
+          <rect x="17" y="5" width="3" height="13"></rect>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">GBP 店舗パフォーマンス レポート</h1>
+        <div class="brand-sub">
+          <span>ブランド販売・買取・リユース事業</span>
+          <span class="source-tag" id="dataSourceTag">読込中</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <div class="control-field">
+        <label for="monthSelect">対象月</label>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="control-field">
+        <label for="searchInput">検索</label>
+        <input type="search" id="searchInput" placeholder="店舗名・コード">
+      </div>
+      <div class="control-field">
+        <label for="statusFilter">判定</label>
+        <select id="statusFilter">
+          <option value="ALL">すべて</option>
+          <option value="要テコ入れ">⚠️ 要テコ入れ</option>
+          <option value="優秀店舗">★ 優秀店舗</option>
+          <option value="標準">標準</option>
+          <option value="要改善">要改善</option>
+        </select>
+      </div>
+      <button type="button" class="btn" id="openImportBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        データ取込・GitHub
+      </button>
+      <button type="button" class="btn btn-primary" id="printBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        印刷 / PDF出力
+      </button>
+    </div>
+  </header>
+
+  <div class="insight-banner" id="insightBanner">
+    <div id="insightText">—</div>
+    <div class="insight-banner-meta num" id="insightMeta">—</div>
+  </div>
+
+  <!-- 5指標 KPI カード -->
+  <section class="kpi-grid" aria-label="主要KPI">
+    <div class="kpi-card">
+      <div class="kpi-label"><span>閲覧数</span><span>全社</span></div>
+      <div class="kpi-value-row"><div class="kpi-value num"><span id="kpiViews">—</span><span class="kpi-unit">回</span></div></div>
+      <div class="kpi-footer"><span class="mom-pill num" id="kpiViewsMom">—</span><span class="kpi-sub num" id="kpiViewsPrev">前月 —</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label"><span>総アクション数</span><span>全社</span></div>
+      <div class="kpi-value-row"><div class="kpi-value num"><span id="kpiActions">—</span><span class="kpi-unit">件</span></div></div>
+      <div class="kpi-footer"><span class="mom-pill num" id="kpiActionsMom">—</span><span class="kpi-sub num" id="kpiActionsPrev">前月 —</span></div>
+    </div>
+    <div class="kpi-card accent-teal">
+      <div class="kpi-label"><span>全社平均CVR</span><span>加重平均</span></div>
+      <div class="kpi-value-row"><div class="kpi-value num"><span id="kpiCvr">—</span><span class="kpi-unit">%</span></div></div>
+      <div class="kpi-footer"><span class="mom-pill num" id="kpiCvrMom">—</span><span class="kpi-sub num" id="kpiCvrPrev">前月 —</span></div>
+    </div>
+    <div class="kpi-card accent-warn">
+      <div class="kpi-label"><span>要テコ入れ店舗数</span><span>閲覧≥1,000・CVR&lt;5%</span></div>
+      <div class="kpi-value-row"><div class="kpi-value num" id="kpiAlertWrap"><span id="kpiAlertCount">—</span><span class="kpi-unit">店</span></div></div>
+      <div class="kpi-footer"><span class="mom-pill num" id="kpiAlertMom">—</span><span class="kpi-sub num" id="kpiAlertPrev">前月 —</span></div>
+    </div>
+    <div class="kpi-card accent-warn">
+      <div class="kpi-label"><span>全社課題店舗率</span><span>要テコ入れ＋要改善</span></div>
+      <div class="kpi-value-row"><div class="kpi-value num" id="kpiIssueRateWrap"><span id="kpiIssueRate">—</span><span class="kpi-unit">%</span></div></div>
+      <div class="kpi-footer"><span class="mom-pill num" id="kpiIssueRateMom">—</span><span class="kpi-sub num" id="kpiIssueFraction">—</span></div>
+    </div>
+  </section>
+
+  <!-- グラフ領域 -->
+  <section class="charts-grid" aria-label="グラフ分析">
+    <div class="card chart-card">
+      <div class="card-header">
+        <div><h2 class="card-title">行動内訳 <span class="card-subtitle" id="breakdownMonthLabel"></span></h2></div>
+        <span class="card-subtitle">ルート検索 / WEB / 電話</span>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-svg-box" id="donutContainer"></div>
+        <table class="breakdown-table num">
+          <thead><tr><th>項目</th><th>件数</th><th>構成比</th><th>前月比</th></tr></thead>
+          <tbody id="breakdownTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card chart-card">
+      <div class="card-header">
+        <div><h2 class="card-title">月次推移 <span class="card-subtitle">閲覧数・総アクション数・全社平均CVR</span></h2></div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#B9CBE0;"></span>閲覧数(棒)</span>
+          <span class="legend-item"><span class="legend-line" style="background:#132A4A;"></span>アクション数(線)</span>
+          <span class="legend-item"><span class="legend-line" style="background:#0F766E;"></span>CVR(%・下段)</span>
+        </div>
+      </div>
+      <div class="trend-svg-wrap" id="trendContainer"></div>
+    </div>
+  </section>
+
+  <!-- 店舗テーブル -->
+  <section class="card table-card" aria-label="店舗別一覧">
+    <div class="table-toolbar">
+      <div class="table-title-group">
+        <h2 class="card-title">店舗別集計</h2>
+        <span class="count-pill num" id="tableCountPill">—</span>
+        <div class="status-chips no-print" id="statusChips"></div>
+      </div>
+      <div class="table-actions no-print">
+        <div class="segmented" role="group" aria-label="表示件数切替">
+          <button type="button" id="viewPriorityBtn" class="active">要テコ入れ優先</button>
+          <button type="button" id="viewAllBtn">全店表示</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="exportCsvBtn">表示データCSV出力</button>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="data-table" id="storeTable">
+        <thead>
+          <tr>
+            <th data-key="code" class="align-center">店舗コード<span class="sort-arrow"></span></th>
+            <th data-key="name" class="align-left">店舗名<span class="sort-arrow"></span></th>
+            <th data-key="views">閲覧数<span class="sort-arrow"></span></th>
+            <th data-key="phone">電話<span class="sort-arrow"></span></th>
+            <th data-key="route">ルート検索<span class="sort-arrow"></span></th>
+            <th data-key="web">WEB<span class="sort-arrow"></span></th>
+            <th data-key="total">総アクション数<span class="sort-arrow"></span></th>
+            <th data-key="cvr">CVR（目安5%）<span class="sort-arrow"></span></th>
+            <th data-key="status" class="align-center">要テコ入れ判定<span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="storeTbody"></tbody>
+        <tfoot id="storeTfoot"></tfoot>
+      </table>
+    </div>
+    <div class="table-footnote">
+      <span id="tableFootnoteLeft">—</span>
+      <span class="num" id="tableFootnoteRight"></span>
+    </div>
+  </section>
+
+  <!-- 考察・次月アクション欄 -->
+  <section class="notes-grid" aria-label="考察・次月アクション">
+    <div class="note-card">
+      <div class="note-header">
+        <h2 class="note-title">当月の考察・課題要因</h2>
+        <div class="note-meta no-print">
+          <span id="noteSaveStatus">自動保存済</span>
+          <button type="button" class="btn btn-ghost" id="resetInsightNoteBtn">初期文</button>
+          <button type="button" class="btn btn-ghost" id="clearInsightNoteBtn">消去</button>
+        </div>
+      </div>
+      <textarea class="note-input" id="insightNoteInput" placeholder="閲覧数・CVR変動の要因や、要テコ入れ店舗の傾向を記入（印刷時に反映）"></textarea>
+      <div class="print-note-body" id="insightNotePrint"></div>
+    </div>
+    <div class="note-card action-card">
+      <div class="note-header">
+        <h2 class="note-title">次月アクションプラン</h2>
+        <div class="note-meta no-print">
+          <button type="button" class="btn btn-ghost" id="resetActionNoteBtn">初期文</button>
+          <button type="button" class="btn btn-ghost" id="clearActionNoteBtn">消去</button>
+        </div>
+      </div>
+      <textarea class="note-input" id="actionNoteInput" placeholder="次月までに実施するGBP改善施策・担当店舗・期日を記入（印刷時に反映）"></textarea>
+      <div class="print-note-body" id="actionNotePrint"></div>
+    </div>
+  </section>
+
+  <footer class="report-footer">
+    <span>判定ルール：閲覧数 ≥ 1,000 かつ CVR &lt; 5.0%「⚠️ 要テコ入れ」／ CVR ≥ 8.0%「★ 優秀店舗」／ CVR 5.0%〜7.99%「標準」／ それ以外「要改善」</span>
+    <span class="num">課題店舗率 = (要テコ入れ + 要改善) ÷ 全店舗数　｜　CVR = 総アクション数 ÷ 閲覧数</span>
+  </footer>
+</div>
+
+<div class="chart-tooltip num" id="chartTooltip"></div>
+
+<!-- データ取込・GitHub連携モーダル -->
+<div class="modal-backdrop no-print" id="importModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="modalTitle">データ取込・GitHubデータ連携</h2>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="閉じる">&times;</button>
+    </div>
+
+    <div class="modal-tabs" role="tablist">
+      <button type="button" class="modal-tab active" data-tab="file">CSVファイル取込</button>
+      <button type="button" class="modal-tab" data-tab="paste">スプレッドシート貼付</button>
+      <button type="button" class="modal-tab" data-tab="github">GitHub連携（保存・読込）</button>
+      <button type="button" class="modal-tab" data-tab="tpl">テンプレート出力</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="tab-panel active" id="panel-file">
+        <div class="inline-row">
+          <div class="control-field">
+            <label for="fileTargetType">取込種別</label>
+            <select id="fileTargetType">
+              <option value="auto">自動判別（推奨）</option>
+              <option value="stores">店舗別集計</option>
+              <option value="monthly">月別推移サマリ</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <label for="fileTargetMonth">適用月（年月列なし時）</label>
+            <input type="text" id="fileTargetMonth" style="width:105px;" placeholder="例: 2026-12">
+          </div>
+        </div>
+        <div class="drop-zone" id="dropZone">
+          <p><strong>ここへCSVファイルをドラッグ＆ドロップ</strong></p>
+          <p>またはクリックしてファイルを選択（複数同時可）</p>
+          <p class="dz-hint">UTF-8 / Shift_JIS自動対応・カンマ区切り数値や空欄も安全に処理</p>
+          <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" multiple hidden>
+        </div>
+        <div class="help-box">
+          ブラウザに一時取り込みされます。チーム全体へ共有・永続化するには、取り込み後に <strong>「GitHub連携」</strong> タブからコミットするか、GitHubの <code>data/stores/</code> フォルダへCSVを追加してください。
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-paste">
+        <div class="inline-row">
+          <div class="control-field">
+            <label for="pasteTargetType">データ種別</label>
+            <select id="pasteTargetType">
+              <option value="auto">自動判別（推奨）</option>
+              <option value="stores">店舗別集計</option>
+              <option value="monthly">月別推移サマリ</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <label for="pasteTargetMonth">適用月（年月列なし時）</label>
+            <input type="text" id="pasteTargetMonth" style="width:105px;" placeholder="例: 2026-12">
+          </div>
+        </div>
+        <textarea class="paste-area" id="pasteTextarea" placeholder="ExcelやGoogleスプレッドシートで範囲選択→コピーし、ここにそのまま貼り付けてください（タブ区切り・CSV両対応）。&#10;&#10;例：&#10;店舗コード&#9;店舗名&#9;閲覧数&#9;電話&#9;ルート検索&#9;WEB&#9;総アクション数&#9;CVR&#9;要テコ入れ判定&#10;014&#9;越谷店&#9;3,788&#9;28&#9;53&#9;49&#9;130&#9;3.43%&#9;⚠️ 要テコ入れ"></textarea>
+        <div class="inline-row">
+          <button type="button" class="btn btn-primary" id="applyPasteBtn">貼り付けデータを反映</button>
+          <button type="button" class="btn" id="clearPasteBtn">入力をクリア</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-github">
+        <div class="form-grid">
+          <div class="form-item">
+            <label for="ghOwnerInput">オーナー名（ユーザー/組織）</label>
+            <input type="text" id="ghOwnerInput" placeholder="例: your-org">
+          </div>
+          <div class="form-item">
+            <label for="ghRepoInput">リポジトリ名</label>
+            <input type="text" id="ghRepoInput" placeholder="例: gbp-dashboard">
+          </div>
+          <div class="form-item">
+            <label for="ghBranchInput">ブランチ名</label>
+            <input type="text" id="ghBranchInput" value="main">
+          </div>
+          <div class="form-item">
+            <label for="ghPathInput">データフォルダパス</label>
+            <input type="text" id="ghPathInput" value="data">
+          </div>
+          <div class="form-item full">
+            <label for="ghTokenInput">GitHub Fine-grained PAT（Private読込・直接保存時のみ）</label>
+            <input type="password" id="ghTokenInput" placeholder="github_pat_...（タブを閉じると自動消去）" autocomplete="off">
+          </div>
+        </div>
+        <div class="inline-row">
+          <button type="button" class="btn btn-primary" id="ghLoadBtn">GitHubから最新データ読込</button>
+          <button type="button" class="btn btn-teal" id="ghCommitBtn">表示中の月データをGitHubへ保存</button>
+          <a class="btn" id="ghWebUploadLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">GitHubでCSVをアップロード ↗</a>
+        </div>
+        <div class="help-box warn">
+          <strong>セキュリティご注意：</strong> 社内店舗データを含む場合はリポジトリを <strong>Private</strong> にしてください（Publicリポジトリはインターネット全体に公開されます）。<br>
+          PATはコードには一切保存せず、現在のブラウザタブ（<code>sessionStorage</code>）のみに保持します。権限は対象リポジトリ限定の <code>Contents: Read and write</code> を推奨します。
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-tpl">
+        <p style="margin:0;font-size:12px;color:#334155;">GitHubの <code>data/</code> フォルダへアップロードするための標準フォーマットで出力できます。</p>
+        <div class="inline-row">
+          <button type="button" class="btn" id="dlStoreTplBtn">店舗別集計 CSVダウンロード</button>
+          <button type="button" class="btn" id="dlMonthlyTplBtn">月別推移サマリ CSVダウンロード</button>
+          <button type="button" class="btn" id="dlNotesTplBtn">考察・アクション notes.json</button>
+        </div>
+        <div class="help-box">
+          月次データをGitHubのWeb画面で追加する手順：<br>
+          1. <code>data/stores/YYYY-MM.csv</code> を配置してコミット（またはPR作成）。<br>
+          2. GitHub Actions がCSV形式と単体テストを自動検証し、<code>manifest.json</code> の最新月を認識してPagesへ自動公開します。
+        </div>
+      </div>
+
+      <div class="import-feedback" id="importFeedback"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn" id="resetSampleBtn">GitHub上の最新データへ再同期</button>
+      <button type="button" class="btn btn-primary" id="doneModalBtn">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  if (location.protocol === 'file:') {
+    document.getElementById('fileNotice').style.display = 'block';
+  }
+</script>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

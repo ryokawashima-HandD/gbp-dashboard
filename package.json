@@ -1,0 +1,17 @@
+{
+  "name": "gbp-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ブランド販売・買取・リユース事業向け GBP店舗パフォーマンス可視化ダッシュボード（GitHub Pages & GitHubデータ管理対応）",
+  "scripts": {
+    "validate": "node scripts/validate-data.mjs",
+    "sync-data": "node scripts/validate-data.mjs --write-manifest",
+    "test": "node --test tests/core.test.mjs",
+    "build": "node scripts/validate-data.mjs --write-manifest && node scripts/build-site.mjs",
+    "preview": "npx --yes serve _site -l 4173"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
